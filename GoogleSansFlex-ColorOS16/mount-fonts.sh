@@ -1,0 +1,84 @@
+#!/system/bin/sh
+
+MODDIR=${0%/*}
+STAGE="${1:-manual}"
+MAP="$MODDIR/font-bind-map.txt"
+LOG="$MODDIR/font-mount.log"
+STATE="$MODDIR/userdata"
+BOOT_ID="$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)"
+DONE="$STATE/mounted.boot"
+
+mkdir -p "$STATE"
+
+if [ -n "$BOOT_ID" ] && [ "$(cat "$DONE" 2>/dev/null)" = "$BOOT_ID" ]; then
+  exit 0
+fi
+
+: > "$LOG"
+echo "Font Studio v3.1" >> "$LOG"
+echo "stage=$STAGE" >> "$LOG"
+echo "late_load=${KSU_LATE_LOAD:-0}" >> "$LOG"
+echo "boot=$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG"
+
+[ -s "$MAP" ] || {
+  echo "bind_targets=0" >> "$LOG"
+  echo "mounted_count=0" >> "$LOG"
+  echo "failed_count=1" >> "$LOG"
+  exit 1
+}
+
+OK=0
+FAIL=0
+while IFS='|' read -r TARGET SOURCE; do
+  [ -n "$TARGET" ] || continue
+  [ -f "$TARGET" ] || {
+    echo "missing: $TARGET" >> "$LOG"
+    FAIL=$((FAIL + 1))
+    continue
+  }
+
+  SOURCE_PATH="$MODDIR/common/$SOURCE"
+  case "$SOURCE" in
+    GoogleSansFlex.ttf)
+      if [ -s "$STATE/english.name" ] &&
+         [ -f "$MODDIR/system/fonts/$SOURCE" ]; then
+        SOURCE_PATH="$MODDIR/system/fonts/$SOURCE"
+      fi
+      ;;
+    PingFangSC-*.ttf)
+      if [ -s "$STATE/chinese.name" ] &&
+         [ -f "$MODDIR/system/fonts/$SOURCE" ]; then
+        SOURCE_PATH="$MODDIR/system/fonts/$SOURCE"
+      fi
+      ;;
+  esac
+
+  [ -f "$SOURCE_PATH" ] || {
+    echo "source_missing: $SOURCE" >> "$LOG"
+    FAIL=$((FAIL + 1))
+    continue
+  }
+
+  if mount -o bind "$SOURCE_PATH" "$TARGET" 2>> "$LOG"; then
+    if cmp -s "$SOURCE_PATH" "$TARGET"; then
+      echo "verified: $TARGET <- $SOURCE" >> "$LOG"
+      OK=$((OK + 1))
+    else
+      echo "verify_failed: $TARGET" >> "$LOG"
+      FAIL=$((FAIL + 1))
+    fi
+  else
+    echo "mount_failed: $TARGET" >> "$LOG"
+    FAIL=$((FAIL + 1))
+  fi
+done < "$MAP"
+
+echo "mounted_count=$OK" >> "$LOG"
+echo "failed_count=$FAIL" >> "$LOG"
+
+if [ "$OK" -gt 0 ]; then
+  [ -n "$BOOT_ID" ] && printf '%s\n' "$BOOT_ID" > "$DONE"
+  exit 0
+fi
+
+exit 1

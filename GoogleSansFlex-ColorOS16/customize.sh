@@ -59,16 +59,21 @@ grep -q 'GoogleSansFlex.ttf' "$PATCHED_XML" ||
 grep -q 'PingFangSC-Regular.ttf' "$PATCHED_XML" ||
   abort "! PingFang SC fallback was not written"
 
-# Build an early-boot bind list for OEM faces. ColorOS commonly keeps the
-# active OPlus/OPPO face under /my_product/fonts, which the v1 module missed.
-: > "$BIND_MAP"
-FOUND_NAMES="$TMPDIR/active-sans-fonts.txt"
-: > "$FOUND_NAMES"
+# Build a direct-bind fallback. This works even when a KernelSU metamodule is
+# absent because every target already exists in the stock font partitions.
+RAW_MAP="$TMPDIR/font-bind-map.raw"
+ENGLISH_NAMES="$TMPDIR/english-fonts.txt"
+CHINESE_NAMES="$TMPDIR/chinese-fonts.txt"
+: > "$RAW_MAP"
+: > "$ENGLISH_NAMES"
+: > "$CHINESE_NAMES"
 
 for CFG in \
   /system/etc/fonts.xml \
   /system/etc/fonts_customization.xml \
+  /product/etc/fonts.xml \
   /product/etc/fonts_customization.xml \
+  /system_ext/etc/fonts.xml \
   /system_ext/etc/fonts_customization.xml \
   /vendor/etc/fonts.xml \
   /vendor/etc/fonts_customization.xml \
@@ -77,16 +82,20 @@ for CFG in \
 do
   [ -f "$CFG" ] || continue
   sed -n '/<family[^>]*name="sans-serif"/,/<\/family>/p' "$CFG" 2>/dev/null |
-    grep -Eo '[A-Za-z0-9_.+-]+\.(ttf|otf)' >> "$FOUND_NAMES"
+    grep -Eo '[A-Za-z0-9_.+-]+\.(ttf|otf|ttc)' >> "$ENGLISH_NAMES"
+  sed -n '/<family[^>]*lang="zh-Hans/,/<\/family>/p' "$CFG" 2>/dev/null |
+    grep -Eo '[A-Za-z0-9_.+-]+\.(ttf|otf|ttc)' >> "$CHINESE_NAMES"
 done
 
-sort -u "$FOUND_NAMES" > "$FOUND_NAMES.sorted"
-mv -f "$FOUND_NAMES.sorted" "$FOUND_NAMES"
+sort -u "$ENGLISH_NAMES" > "$ENGLISH_NAMES.sorted"
+mv -f "$ENGLISH_NAMES.sorted" "$ENGLISH_NAMES"
+sort -u "$CHINESE_NAMES" > "$CHINESE_NAMES.sorted"
+mv -f "$CHINESE_NAMES.sorted" "$CHINESE_NAMES"
 
-for NAME in $(cat "$FOUND_NAMES"); do
+for NAME in $(cat "$ENGLISH_NAMES"); do
   LOWER_NAME="$(echo "$NAME" | tr 'A-Z' 'a-z')"
   case "$LOWER_NAME" in
-    roboto*|notosans*) continue ;;
+    *emoji*|*symbol*|*math*|*cjk*|*sourcehan*|*fallback*|*serif*) continue ;;
   esac
 
   for DIR in \
@@ -99,12 +108,11 @@ for NAME in $(cat "$FOUND_NAMES"); do
   do
     [ -f "$DIR/$NAME" ] || continue
     [ "$DIR/$NAME" = "/system/fonts/GoogleSansFlex.ttf" ] && continue
-    echo "$DIR/$NAME|GoogleSansFlex.ttf" >> "$BIND_MAP"
+    echo "$DIR/$NAME|GoogleSansFlex.ttf" >> "$RAW_MAP"
   done
 done
 
-# Also catch OEM font files requested by explicit family names instead of
-# Android's default sans-serif family.
+# Catch OEM Latin faces requested by family names outside the default block.
 for DIR in \
   /system/fonts \
   /product/fonts \
@@ -119,26 +127,88 @@ do
       BASE="$(basename "$TARGET")"
       LOWER="$(echo "$BASE" | tr 'A-Z' 'a-z')"
       case "$LOWER" in
-        *oplussans*.ttf|*oplussans*.otf|*opposans*.ttf|*opposans*.otf|*oneplussans*.ttf|*oneplussans*.otf)
-          echo "$TARGET|GoogleSansFlex.ttf" >> "$BIND_MAP"
+        roboto-regular.ttf|robotoflex-regular.ttf|*oplussans*.ttf|*oplussans*.otf|*opposans*.ttf|*opposans*.otf|*oneplussans*.ttf|*oneplussans*.otf)
+          case "$LOWER" in
+            *cn*|*sc*|*cjk*) ;;
+            *) echo "$TARGET|GoogleSansFlex.ttf" >> "$RAW_MAP" ;;
+          esac
           ;;
       esac
     done
 done
 
-sort -u "$BIND_MAP" > "$BIND_MAP.sorted"
-mv -f "$BIND_MAP.sorted" "$BIND_MAP"
+# Map a stock Chinese filename to the nearest bundled PingFang weight.
+pingfang_for_name() {
+  LOWER="$(echo "$1" | tr 'A-Z' 'a-z')"
+  case "$LOWER" in
+    *thin*) echo "PingFangSC-Thin.ttf" ;;
+    *ultralight*|*extralight*) echo "PingFangSC-Ultralight.ttf" ;;
+    *light*) echo "PingFangSC-Light.ttf" ;;
+    *medium*) echo "PingFangSC-Medium.ttf" ;;
+    *semibold*|*demibold*|*bold*|*black*|*heavy*) echo "PingFangSC-Semibold.ttf" ;;
+    *) echo "PingFangSC-Regular.ttf" ;;
+  esac
+}
 
-rm -f "$FOUND_NAMES"
-set_perm_recursive "$MODPATH" 0 0 0755 0644
+for NAME in $(cat "$CHINESE_NAMES"); do
+  SOURCE_NAME="$(pingfang_for_name "$NAME")"
+  for DIR in \
+    /system/fonts \
+    /product/fonts \
+    /system_ext/fonts \
+    /vendor/fonts \
+    /odm/fonts \
+    /my_product/fonts
+  do
+    [ -f "$DIR/$NAME" ] || continue
+    echo "$DIR/$NAME|$SOURCE_NAME" >> "$RAW_MAP"
+  done
+done
+
+# Add common ColorOS and Android Simplified-Chinese filenames even when an OEM
+# configuration file refers to them indirectly.
+for DIR in \
+  /system/fonts \
+  /product/fonts \
+  /system_ext/fonts \
+  /vendor/fonts \
+  /odm/fonts \
+  /my_product/fonts
+do
+  [ -d "$DIR" ] || continue
+  find "$DIR" -maxdepth 1 -type f 2>/dev/null |
+    while IFS= read -r TARGET; do
+      BASE="$(basename "$TARGET")"
+      LOWER="$(echo "$BASE" | tr 'A-Z' 'a-z')"
+      case "$LOWER" in
+        *notosanscjk*|*notosanssc*|*sourcehansanscn*|*oplussans*cn*|*opposans*cn*|*oneplussans*cn*)
+          echo "$TARGET|$(pingfang_for_name "$BASE")" >> "$RAW_MAP"
+          ;;
+      esac
+    done
+done
+
+# Chinese mappings are appended after Latin mappings and therefore win if a
+# vendor incorrectly reuses one filename in both families.
+awk -F'|' 'NF == 2 { source[$1] = $2 }
+  END { for (target in source) print target "|" source[target] }' \
+  "$RAW_MAP" | sort > "$BIND_MAP"
+
+rm -f "$RAW_MAP" "$ENGLISH_NAMES" "$CHINESE_NAMES"
+set_perm_recursive "$MODPATH" 0 0 0755 0644 u:object_r:system_file:s0
 set_perm "$MODPATH/customize.sh" 0 0 0755
 set_perm "$MODPATH/post-fs-data.sh" 0 0 0755
+set_perm "$MODPATH/late-load.sh" 0 0 0755
+set_perm "$MODPATH/post-mount.sh" 0 0 0755
+set_perm "$MODPATH/service.sh" 0 0 0755
+set_perm "$MODPATH/mount-fonts.sh" 0 0 0755
 set_perm "$MODPATH/fontctl.sh" 0 0 0755
 
 BIND_COUNT="$(wc -l < "$BIND_MAP" | tr -d ' ')"
 ui_print "- Android sans-serif -> Google Sans Flex"
 ui_print "- zh-Hans fallback -> PingFang SC (6 weights)"
-ui_print "- ColorOS early-bind targets: $BIND_COUNT"
+ui_print "- Direct font bind targets: $BIND_COUNT"
+ui_print "- Standard + KernelSU late-load boot support"
 ui_print "- WebUI font manager installed"
 ui_print "- Reboot required"
 ui_print "- Keep the system font set to Default/Roboto"

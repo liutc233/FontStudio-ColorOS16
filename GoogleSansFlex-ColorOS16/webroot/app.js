@@ -24,9 +24,6 @@
       englishFont: "英文字体",
       chineseFont: "中文字体",
       deviceLabel: "设备",
-      mountLabel: "启动挂载",
-      mountPending: "等待首次重启",
-      mountResult: "{ok} 成功 · {failed} 失败",
       replaceTitle: "替换字体",
       fileLimit: "TTF / OTF · 最大 64 MB",
       englishDescription: "替换拉丁字母、数字与西文符号",
@@ -37,8 +34,8 @@
       chineseDescription: "同一文件将用于六档系统字重",
       chooseChinese: "选择中文字体",
       chineseHint: "需要包含简体中文字形",
-      chinesePreview: "字体预览，清晰自然",
-      chinesePreviewSub: "一加十三 · 轻盈 / 常规 / 粗体",
+      chinesePreview: "*三点穿过永恒。",
+      chinesePreviewSub: "将未来写入现在。",
       transferring: "正在传输",
       transferEnglish: "正在传输英文字体",
       transferChinese: "正在传输中文字体",
@@ -79,9 +76,6 @@
       englishFont: "Latin font",
       chineseFont: "Chinese font",
       deviceLabel: "Device",
-      mountLabel: "Boot mounts",
-      mountPending: "Waiting for first reboot",
-      mountResult: "{ok} succeeded · {failed} failed",
       replaceTitle: "Replace fonts",
       fileLimit: "TTF / OTF · up to 64 MB",
       englishDescription: "Replaces Latin letters, numbers and symbols",
@@ -92,8 +86,8 @@
       chineseDescription: "One file will be mapped to all six weights",
       chooseChinese: "Choose Chinese font",
       chineseHint: "Must include Simplified Chinese glyphs",
-      chinesePreview: "Chinese font preview",
-      chinesePreviewSub: "OnePlus 13 · Light / Regular / Bold",
+      chinesePreview: "*Three points pierce eternity.",
+      chinesePreviewSub: "Write the future into the present.",
       transferring: "Transferring",
       transferEnglish: "Transferring Latin font",
       transferChinese: "Transferring Chinese font",
@@ -138,11 +132,6 @@
       $("chineseStatus").textContent = statusInfo.chinese || "PingFang SC";
       $("deviceStatus").textContent =
         `${statusInfo.device || "Android"} · Android ${statusInfo.android || ""} (API ${statusInfo.api || "?"})`;
-      $("mountStatus").textContent = statusInfo.mounted === "unknown"
-        ? t("mountPending")
-        : t("mountResult").replace("{ok}", statusInfo.mounted).replace("{failed}", statusInfo.failed);
-    } else {
-      $("mountStatus").textContent = t("mountPending");
     }
   }
 

@@ -11,11 +11,11 @@ WebUI，可预览、替换及恢复字体。
 
 - Google Sans Flex + PingFang SC 系统字体映射。
 - 兼容 ColorOS 的 `/my_product/fonts` 与 OPlus/OPPO/OnePlus 字体目标。
+- 支持 KernelSU 标准启动和 late-load 模式，并提供 service 绑定兜底。
 - 中文、English 双语 WebUI。
 - 独立替换英文或中文 TTF/OTF 字体。
 - 字体格式、大小及基础字形校验。
 - 一键恢复内置 Google Sans Flex 与六档 PingFang SC。
-- 启动挂载状态与失败数量显示。
 - 不依赖模块 Action。
 
 ## 构建

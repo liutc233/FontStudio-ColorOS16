@@ -24,9 +24,10 @@ WebUI 不依赖模块 Action，也不需要联网。原始默认字体保存在 
 
 ## 3.1 修复
 
-3.0 将 ColorOS/OPlus 早期绑定源改到了模块的 `system/fonts` 暂存树，在部分 Root
-管理器的 magic-mount 启动顺序下可能无法作为稳定源使用。3.1 恢复 2.0.1 已验证的
-`common` 默认绑定路径；仅当 WebUI 已安装自定义英文字体时，才切换到活动副本。
+模块同时支持标准 `post-fs-data`、KernelSU `late-load`、`post-mount` 及 service
+兜底阶段。除了常规的 `system/` 覆盖，还会把字体直接绑定到手机当前
+`sans-serif`、ColorOS/OPlus 以及 `zh-Hans` 实际使用的字体文件，因此不会只出现
+WebUI 生效而系统字体未改变的情况。
 
 ## 安装
 
