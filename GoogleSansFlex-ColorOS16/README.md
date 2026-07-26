@@ -1,5 +1,8 @@
 # Font Studio for OnePlus 13 / ColorOS 16
 
+> 3.1.0 安全修复：不再将单字体 TTF 直接挂载到 Android TTC 路径。Android
+> CJK 目标改用包含 0–3 有效索引的兼容 TTC，并在挂载前强制检查容器类型。
+
 版本：3.1.0
 作者：liutc233
 

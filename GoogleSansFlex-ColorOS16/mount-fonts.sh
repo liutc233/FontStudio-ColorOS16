@@ -59,6 +59,17 @@ while IFS='|' read -r TARGET SOURCE; do
     continue
   }
 
+  TARGET_LOWER="$(echo "$TARGET" | tr 'A-Z' 'a-z')"
+  SOURCE_LOWER="$(echo "$SOURCE" | tr 'A-Z' 'a-z')"
+  case "$TARGET_LOWER:$SOURCE_LOWER" in
+    *.ttc:*.ttc|*.ttf:*.ttf|*.ttf:*.otf|*.otf:*.ttf|*.otf:*.otf) ;;
+    *)
+      echo "container_mismatch: $TARGET <- $SOURCE" >> "$LOG"
+      FAIL=$((FAIL + 1))
+      continue
+      ;;
+  esac
+
   if mount -o bind "$SOURCE_PATH" "$TARGET" 2>> "$LOG"; then
     if cmp -s "$SOURCE_PATH" "$TARGET"; then
       echo "verified: $TARGET <- $SOURCE" >> "$LOG"

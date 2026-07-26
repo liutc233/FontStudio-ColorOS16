@@ -95,7 +95,7 @@ mv -f "$CHINESE_NAMES.sorted" "$CHINESE_NAMES"
 for NAME in $(cat "$ENGLISH_NAMES"); do
   LOWER_NAME="$(echo "$NAME" | tr 'A-Z' 'a-z')"
   case "$LOWER_NAME" in
-    *emoji*|*symbol*|*math*|*cjk*|*sourcehan*|*fallback*|*serif*) continue ;;
+    roboto*|notosans*|*.ttc|*emoji*|*symbol*|*math*|*cjk*|*sourcehan*|*fallback*|*serif*) continue ;;
   esac
 
   for DIR in \
@@ -127,7 +127,7 @@ do
       BASE="$(basename "$TARGET")"
       LOWER="$(echo "$BASE" | tr 'A-Z' 'a-z')"
       case "$LOWER" in
-        roboto-regular.ttf|robotoflex-regular.ttf|*oplussans*.ttf|*oplussans*.otf|*opposans*.ttf|*opposans*.otf|*oneplussans*.ttf|*oneplussans*.otf)
+        *oplussans*.ttf|*oplussans*.otf|*opposans*.ttf|*opposans*.otf|*oneplussans*.ttf|*oneplussans*.otf)
           case "$LOWER" in
             *cn*|*sc*|*cjk*) ;;
             *) echo "$TARGET|GoogleSansFlex.ttf" >> "$RAW_MAP" ;;
@@ -151,7 +151,11 @@ pingfang_for_name() {
 }
 
 for NAME in $(cat "$CHINESE_NAMES"); do
-  SOURCE_NAME="$(pingfang_for_name "$NAME")"
+  LOWER_NAME="$(echo "$NAME" | tr 'A-Z' 'a-z')"
+  case "$LOWER_NAME" in
+    *.ttc) SOURCE_NAME="PingFangSC-AndroidCompat.ttc" ;;
+    *) SOURCE_NAME="$(pingfang_for_name "$NAME")" ;;
+  esac
   for DIR in \
     /system/fonts \
     /product/fonts \
@@ -182,7 +186,11 @@ do
       LOWER="$(echo "$BASE" | tr 'A-Z' 'a-z')"
       case "$LOWER" in
         *notosanscjk*|*notosanssc*|*sourcehansanscn*|*oplussans*cn*|*opposans*cn*|*oneplussans*cn*)
-          echo "$TARGET|$(pingfang_for_name "$BASE")" >> "$RAW_MAP"
+          case "$LOWER" in
+            *.ttc) SOURCE_NAME="PingFangSC-AndroidCompat.ttc" ;;
+            *) SOURCE_NAME="$(pingfang_for_name "$BASE")" ;;
+          esac
+          echo "$TARGET|$SOURCE_NAME" >> "$RAW_MAP"
           ;;
       esac
     done
@@ -207,6 +215,7 @@ set_perm "$MODPATH/fontctl.sh" 0 0 0755
 BIND_COUNT="$(wc -l < "$BIND_MAP" | tr -d ' ')"
 ui_print "- Android sans-serif -> Google Sans Flex"
 ui_print "- zh-Hans fallback -> PingFang SC (6 weights)"
+ui_print "- Android TTC targets -> indexed PingFang compatibility TTC"
 ui_print "- Direct font bind targets: $BIND_COUNT"
 ui_print "- Standard + KernelSU late-load boot support"
 ui_print "- WebUI font manager installed"
