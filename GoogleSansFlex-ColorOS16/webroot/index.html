@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Font Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Assumptions: designed for a phone WebView, offline use and one-file Chinese
+       replacement. The selected Chinese face is mapped to all six system weights. -->
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">COLOROS FONT MODULE</p>
+        <h1>Font Studio</h1>
+      </div>
+      <div class="top-actions">
+        <button class="language-button" id="languageButton" type="button" aria-label="Switch to English">EN</button>
+        <span class="version">v3.1</span>
+      </div>
+    </header>
+
+    <section aria-labelledby="status-title">
+      <div class="section-heading">
+        <h2 id="status-title" data-i18n="statusTitle">当前状态</h2>
+        <button class="icon-button" id="refreshButton" aria-label="刷新状态" data-i18n-aria="refreshAria">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+        </button>
+      </div>
+      <div class="status-card">
+        <div class="status-row">
+          <span data-i18n="moduleLabel">模块</span>
+          <strong class="pill success"><i></i><span id="moduleStatus">检测中</span></strong>
+        </div>
+        <div class="status-row">
+          <span data-i18n="englishFont">英文字体</span>
+          <strong id="englishStatus">Google Sans Flex</strong>
+        </div>
+        <div class="status-row">
+          <span data-i18n="chineseFont">中文字体</span>
+          <strong id="chineseStatus">PingFang SC</strong>
+        </div>
+        <div class="status-row">
+          <span data-i18n="deviceLabel">设备</span>
+          <strong id="deviceStatus">OnePlus 13 · ColorOS 16</strong>
+        </div>
+        <div class="status-row">
+          <span data-i18n="mountLabel">启动挂载</span>
+          <strong id="mountStatus">等待首次重启</strong>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="replace-title">
+      <div class="section-heading">
+        <h2 id="replace-title" data-i18n="replaceTitle">替换字体</h2>
+        <span class="hint" data-i18n="fileLimit">TTF / OTF · 最大 64 MB</span>
+      </div>
+      <div class="font-grid">
+        <article class="upload-card" data-kind="english">
+          <div class="card-title">
+            <span class="file-icon">Aa</span>
+            <div><h3 data-i18n="englishFont">英文字体</h3><p data-i18n="englishDescription">替换拉丁字母、数字与西文符号</p></div>
+          </div>
+          <label class="dropzone" for="englishFile">
+            <input id="englishFile" type="file" accept=".ttf,.otf,font/ttf,font/otf">
+            <span class="choose" data-i18n="chooseEnglish">选择英文字体</span>
+            <span class="file-name" id="englishFileName" data-i18n="englishHint">建议使用可变字体</span>
+          </label>
+          <div class="preview" id="englishPreview">
+            <span data-i18n="englishPreview">Google Sans Preview</span>
+            <small data-i18n="englishPreviewSub">Type makes a difference · 0123456789</small>
+          </div>
+          <p class="validation" id="englishValidation"></p>
+        </article>
+
+        <article class="upload-card" data-kind="chinese">
+          <div class="card-title">
+            <span class="file-icon han">字</span>
+            <div><h3 data-i18n="chineseFont">中文字体</h3><p data-i18n="chineseDescription">同一文件将用于六档系统字重</p></div>
+          </div>
+          <label class="dropzone" for="chineseFile">
+            <input id="chineseFile" type="file" accept=".ttf,.otf,font/ttf,font/otf">
+            <span class="choose" data-i18n="chooseChinese">选择中文字体</span>
+            <span class="file-name" id="chineseFileName" data-i18n="chineseHint">需要包含简体中文字形</span>
+          </label>
+          <div class="preview" id="chinesePreview">
+            <span data-i18n="chinesePreview">字体预览，清晰自然</span>
+            <small data-i18n="chinesePreviewSub">一加十三 · 轻盈 / 常规 / 粗体</small>
+          </div>
+          <p class="validation" id="chineseValidation"></p>
+        </article>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap" hidden>
+        <div class="progress-meta"><span id="progressText" data-i18n="transferring">正在传输</span><span id="progressValue">0%</span></div>
+        <div class="progress-track"><i id="progressBar"></i></div>
+      </div>
+      <button class="primary-button" id="applyButton" disabled data-i18n="applyButton">应用所选字体</button>
+      <p class="apply-note" data-i18n="applyNote">应用完成后重启生效；原始 Google Sans Flex 与苹方文件始终保留。</p>
+    </section>
+
+    <section aria-labelledby="actions-title">
+      <div class="section-heading"><h2 id="actions-title" data-i18n="actionsTitle">恢复与维护</h2></div>
+      <div class="action-card">
+        <button class="action-row" data-restore="english">
+          <span class="action-icon">En</span>
+          <span><strong data-i18n="restoreEnglish">恢复默认英文</strong><small>Google Sans Flex</small></span><b>›</b>
+        </button>
+        <button class="action-row" data-restore="chinese">
+          <span class="action-icon">中</span>
+          <span><strong data-i18n="restoreChinese">恢复默认中文</strong><small data-i18n="pingFangWeights">PingFang SC 六档字重</small></span><b>›</b>
+        </button>
+        <button class="action-row danger" data-restore="all">
+          <span class="action-icon">↺</span>
+          <span><strong data-i18n="restoreAll">全部恢复默认</strong><small data-i18n="restoreAllSub">撤销所有自定义字体</small></span><b>›</b>
+        </button>
+      </div>
+    </section>
+
+    <footer data-i18n="footer">Font Studio · by liutc233</footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="restartDialog">
+    <div class="dialog-icon">✓</div>
+    <h2 data-i18n="restartTitle">字体已经准备好</h2>
+    <p data-i18n="restartMessage">需要重启手机，系统和应用才会完整加载新字体。</p>
+    <div class="dialog-actions">
+      <button class="secondary-button" id="laterButton" data-i18n="restartLater">稍后重启</button>
+      <button class="primary-button compact" id="rebootButton" data-i18n="restartNow">立即重启</button>
+    </div>
+  </dialog>
+
+  <script src="kernelsu.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+    <family lang="zh-Hans" variant="elegant">
+        <font weight="100" style="normal">PingFangSC-Thin.ttf</font>
+        <font weight="200" style="normal">PingFangSC-Ultralight.ttf</font>
+        <font weight="300" style="normal">PingFangSC-Light.ttf</font>
+        <font weight="400" style="normal">PingFangSC-Regular.ttf</font>
+        <font weight="500" style="normal">PingFangSC-Medium.ttf</font>
+        <font weight="600" style="normal">PingFangSC-Semibold.ttf</font>
+        <font weight="700" style="normal">PingFangSC-Semibold.ttf</font>
+        <font weight="800" style="normal">PingFangSC-Semibold.ttf</font>
+        <font weight="900" style="normal">PingFangSC-Semibold.ttf</font>
+    </family>
+    <family lang="zh-Hans" variant="compact">
+        <font weight="100" style="normal">PingFangSC-Thin.ttf</font>
+        <font weight="200" style="normal">PingFangSC-Ultralight.ttf</font>
+        <font weight="300" style="normal">PingFangSC-Light.ttf</font>
+        <font weight="400" style="normal">PingFangSC-Regular.ttf</font>
+        <font weight="500" style="normal">PingFangSC-Medium.ttf</font>
+        <font weight="600" style="normal">PingFangSC-Semibold.ttf</font>
+        <font weight="700" style="normal">PingFangSC-Semibold.ttf</font>
+        <font weight="800" style="normal">PingFangSC-Semibold.ttf</font>
+        <font weight="900" style="normal">PingFangSC-Semibold.ttf</font>
+    </family>
+    <family lang="zh-Hans">
+        <font weight="100" style="normal">PingFangSC-Thin.ttf</font>
+        <font weight="200" style="normal">PingFangSC-Ultralight.ttf</font>
+        <font weight="300" style="normal">PingFangSC-Light.ttf</font>
+        <font weight="400" style="normal">PingFangSC-Regular.ttf</font>
+        <font weight="500" style="normal">PingFangSC-Medium.ttf</font>
+        <font weight="600" style="normal">PingFangSC-Semibold.ttf</font>
+        <font weight="700" style="normal">PingFangSC-Semibold.ttf</font>
+        <font weight="800" style="normal">PingFangSC-Semibold.ttf</font>
+        <font weight="900" style="normal">PingFangSC-Semibold.ttf</font>
+    </family>
