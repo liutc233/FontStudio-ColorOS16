@@ -3,6 +3,11 @@
 > 3.1.0 安全修复：不再将单字体 TTF 直接挂载到 Android TTC 路径。Android
 > CJK 目标改用包含 0–3 有效索引的兼容 TTC，并在挂载前强制检查容器类型。
 
+在安装 Hybrid Mount、meta-overlayfs 等 KernelSU metamodule 时，模块会自动使用
+Overlay 模式，不再额外绑定系统字体文件。`sans-serif`、`sys-sans-en`、
+`op-sans-en`、`source-sans-pro`、`roboto-flex` 等 ColorOS 常用英文字体家族都会
+统一映射到当前选择的 Google Sans Flex 或 WebUI 自定义英文字体。
+
 版本：3.1.0
 作者：liutc233
 

@@ -3,6 +3,10 @@
 > 3.1.0 安全修复：Android CJK `.ttc` 目标现使用结构与索引兼容的字体集合；
 > 挂载脚本会拒绝 TTF/TTC 容器不匹配，避免字体服务启动失败。
 
+KernelSU 搭配 Hybrid Mount/meta-overlayfs 时会自动使用 Overlay 模式，并完整覆盖
+ColorOS 的系统、OPlus、Roboto Flex 与 Source Sans Pro 英文字体家族。App 自带的
+字体文件和网页字体不会被强制覆盖。
+
 作者：liutc233  
 当前版本：3.1.0
 

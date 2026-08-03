@@ -12,6 +12,7 @@ SYSTEM_ETC="$MODPATH/system/etc"
 SYSTEM_XML="/system/etc/fonts.xml"
 PATCHED_XML="$SYSTEM_ETC/fonts.xml"
 BIND_MAP="$MODPATH/font-bind-map.txt"
+MOUNT_MODE="$MODPATH/mount-mode"
 
 required_files="
 GoogleSansFlex.ttf
@@ -21,6 +22,7 @@ PingFangSC-Light.ttf
 PingFangSC-Regular.ttf
 PingFangSC-Medium.ttf
 PingFangSC-Semibold.ttf
+PingFangSC-AndroidCompat.ttc
 english-family.xml
 pingfang-fallback.xml
 patch-fonts.awk
@@ -202,6 +204,23 @@ awk -F'|' 'NF == 2 { source[$1] = $2 }
   END { for (target in source) print target "|" source[target] }' \
   "$RAW_MAP" | sort > "$BIND_MAP"
 
+# KernelSU metamodules such as Hybrid Mount already apply system/ before
+# Zygote. In that mode fonts.xml is the authoritative and safest mapping;
+# extra bind mounts are unnecessary and can conflict with the metamodule.
+echo "direct" > "$MOUNT_MODE"
+if [ "$KSU" = "true" ]; then
+  for META_PROP in /data/adb/modules/*/module.prop; do
+    [ -f "$META_PROP" ] || continue
+    META_DIR="${META_PROP%/*}"
+    [ -e "$META_DIR/disable" ] && continue
+    if grep -q '^metamodule=1$' "$META_PROP" 2>/dev/null; then
+      echo "overlay" > "$MOUNT_MODE"
+      : > "$BIND_MAP"
+      break
+    fi
+  done
+fi
+
 rm -f "$RAW_MAP" "$ENGLISH_NAMES" "$CHINESE_NAMES"
 set_perm_recursive "$MODPATH" 0 0 0755 0644 u:object_r:system_file:s0
 set_perm "$MODPATH/customize.sh" 0 0 0755
@@ -213,10 +232,12 @@ set_perm "$MODPATH/mount-fonts.sh" 0 0 0755
 set_perm "$MODPATH/fontctl.sh" 0 0 0755
 
 BIND_COUNT="$(wc -l < "$BIND_MAP" | tr -d ' ')"
+ACTIVE_MODE="$(cat "$MOUNT_MODE" 2>/dev/null)"
 ui_print "- Android sans-serif -> Google Sans Flex"
 ui_print "- zh-Hans fallback -> PingFang SC (6 weights)"
 ui_print "- Android TTC targets -> indexed PingFang compatibility TTC"
 ui_print "- Direct font bind targets: $BIND_COUNT"
+ui_print "- Mount mode: ${ACTIVE_MODE:-direct}"
 ui_print "- Standard + KernelSU late-load boot support"
 ui_print "- WebUI font manager installed"
 ui_print "- Reboot required"

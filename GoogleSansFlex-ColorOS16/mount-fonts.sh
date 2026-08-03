@@ -7,6 +7,7 @@ LOG="$MODDIR/font-mount.log"
 STATE="$MODDIR/userdata"
 BOOT_ID="$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)"
 DONE="$STATE/mounted.boot"
+MODE="$(cat "$MODDIR/mount-mode" 2>/dev/null)"
 
 mkdir -p "$STATE"
 
@@ -19,6 +20,14 @@ echo "Font Studio v3.1" >> "$LOG"
 echo "stage=$STAGE" >> "$LOG"
 echo "late_load=${KSU_LATE_LOAD:-0}" >> "$LOG"
 echo "boot=$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG"
+
+if [ "$MODE" = "overlay" ]; then
+  echo "mount_mode=overlay" >> "$LOG"
+  echo "mounted_count=0" >> "$LOG"
+  echo "failed_count=0" >> "$LOG"
+  [ -n "$BOOT_ID" ] && printf '%s\n' "$BOOT_ID" > "$DONE"
+  exit 0
+fi
 
 [ -s "$MAP" ] || {
   echo "bind_targets=0" >> "$LOG"

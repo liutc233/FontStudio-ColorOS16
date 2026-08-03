@@ -1,3 +1,4 @@
+    <!-- FONT_STUDIO_CJK_BEGIN -->
     <family lang="zh-Hans" variant="elegant">
         <font weight="100" style="normal">PingFangSC-Thin.ttf</font>
         <font weight="200" style="normal">PingFangSC-Ultralight.ttf</font>
@@ -31,3 +32,4 @@
         <font weight="800" style="normal">PingFangSC-Semibold.ttf</font>
         <font weight="900" style="normal">PingFangSC-Semibold.ttf</font>
     </family>
+    <!-- FONT_STUDIO_CJK_END -->
