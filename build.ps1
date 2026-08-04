@@ -29,6 +29,15 @@ foreach ($fontName in $chineseFonts) {
     Copy-Item -LiteralPath $source -Destination (Join-Path $moduleFontDir $fontName) -Force
 }
 
+$googleStaticFonts = 100, 200, 300, 400, 500, 600, 700, 800, 900 |
+    ForEach-Object { "GoogleSansFlex-W$_.ttf" }
+foreach ($fontName in $googleStaticFonts) {
+    $generated = Join-Path $moduleFontDir $fontName
+    if (-not (Test-Path -LiteralPath $generated)) {
+        throw "Static Google Sans asset not found: $generated. Run tools/build_google_static.py first."
+    }
+}
+
 # Android scripts and configuration files require Unix LF endings.
 $textExtensions = @('.sh', '.prop', '.awk', '.xml', '.md', '.html', '.css', '.js')
 foreach ($path in Get-ChildItem -LiteralPath $projectRoot -Recurse -File |

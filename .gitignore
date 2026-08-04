@@ -6,5 +6,7 @@ GoogleSansFlex-ColorOS16/common/*.ttf
 
 # Local diagnostics and editor files
 *.log
+.device-backup-*/
+device-*.png
 .vscode/
 .idea/

@@ -48,10 +48,10 @@ while IFS='|' read -r TARGET SOURCE; do
 
   SOURCE_PATH="$MODDIR/common/$SOURCE"
   case "$SOURCE" in
-    GoogleSansFlex.ttf)
+    GoogleSansFlex.ttf|GoogleSansFlex-W*.ttf)
       if [ -s "$STATE/english.name" ] &&
-         [ -f "$MODDIR/system/fonts/$SOURCE" ]; then
-        SOURCE_PATH="$MODDIR/system/fonts/$SOURCE"
+         [ -f "$MODDIR/system/fonts/GoogleSansFlex.ttf" ]; then
+        SOURCE_PATH="$MODDIR/system/fonts/GoogleSansFlex.ttf"
       fi
       ;;
     PingFangSC-*.ttf)
